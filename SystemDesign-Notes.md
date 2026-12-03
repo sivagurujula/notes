@@ -1,307 +1,127 @@
-SYSTEM DESIGN FIRST PRINCIPLES
-One-Page Interview & Architecture Handout
-The 10 Laws of Scalable Systems
-1. Resources Are Finite
-
-Mental Model: Every performance issue is a resource issue.
-
-CPU
-Memory
-Disk
-Network
-
-
-Ask: What is the bottleneck?
-
-Levers:
-
-Scale Up
-Scale Out
-
-Trade-off: Cost vs Complexity
-
-2. Everything Is a Queue
-
-Mental Model: If work arrives faster than it can be processed, waiting begins.
-
-Arrival Rate > Processing Rate
-
-
-Symptoms:
-
-Latency grows
-Timeouts
-Backlogs
-
-Levers:
-
-Add Consumers
-Introduce Queues
-Apply Backpressure
-
-Examples: Kafka, RabbitMQ, SQS
-
-3. Communication Is Expensive
-
-Mental Model: The fastest network call is no network call.
-
-CPU Cache
-↓
-RAM
-↓
-Disk
-↓
-Database
-↓
-Network
-↓
-Internet
-
-
-Symptoms:
-
-Slow APIs
-Microservice latency
-Cascading failures
-
-Levers:
-
-Cache
-Aggregate
-Batch
-
-Rule: Reduce chattiness.
-
-4. Data Grows Forever
-
-Mental Model: Storage problems eventually become architecture problems.
-
-Symptoms:
-
-Slow queries
-Expensive backups
-Large tables
-
-Levers:
-
-Partitioning
-Sharding
-Archiving
-
-Rule: Plan for 100× data growth.
-
-5. Reads and Writes Behave Differently
-
-Mental Model: Read scaling ≠ Write scaling.
-
-Instagram
-Reads >>> Writes
-
-Trading
-Writes >>> Reads
-
-
-Read Levers
-
-Cache
-Read Replicas
-CDN
-
-Write Levers
-
-Batching
-Partitioning
-Event Streaming
-
-First Question: What's the Read/Write ratio?
-
-6. Failures Are Normal
-
-Mental Model: Assume everything eventually breaks.
-
-Look For:
-
-SPOF
-Network Failure
-DB Failure
-Server Failure
-
-Levers:
-
-Redundancy
-Replication
-Failover
-
-Rule: Design for failure first.
-
-7. Copies Improve Speed
-
-Mental Model: Use memory to avoid expensive work.
-
-Jargon
-
-Cache Hit
-Cache Miss
-Eviction
-TTL
-
-
-Levers
-
-Redis
-CDN
-Local Cache
-
-Trade-off Freshness vs Speed
-
-8. Work Can Be Divided
-
-Mental Model: One machine eventually becomes too small.
-
-Vertical Scaling
-
-1 Bigger Machine
-
-
-Horizontal Scaling
-
-Many Machines
-
-
-Rule: Internet-scale systems scale horizontally.
-
-9. Consistency vs Availability
-
-Mental Model: During failures, something must give.
-
-Choose:
-
-Strong Consistency
-OR
-High Availability
-
-
-Examples
-
-Bank Transfer
-→ Consistency
-
-Instagram Like Count
-→ Availability
-
-
-Rule: Not all data requires strong consistency.
-
-10. Trade-offs Are Everywhere
-
-Mental Model: Every solution creates a new problem.
-
-Gain	CostCache	Stale Data
-Replicas	Replication Lag
-Sharding	Complexity
-Microservices	Network Overhead
-Consistency	Latency
-Availability	Potentially Stale Data
-
-Golden Rule
-
-Always ask:
-
-What am I gaining?
-What am I sacrificing?
-
-Performance Cheat Sheet
-Throughput
-How Many?
-
-
-Examples:
-
-10,000 Requests/sec
-
-Latency
-How Fast?
-
-
-Examples:
-
-100 ms
-
+# System Design First Principles - One Page Cheat Sheet
+
+## Core Mental Model
+
+```text
+Traffic ↑
+   ↓
+Resource Exhaustion
+   ↓
 Bottleneck
-Slowest Component
+   ↓
+Queue/Waiting
+   ↓
+Latency ↑
+   ↓
+Failures
+   ↓
+Scale / Cache / Partition
+   ↓
+Trade-offs
+```
 
-Reliability Cheat Sheet
-Availability
-System Responds
+---
 
-Reliability
-System Is Correct
+## The 10 First Principles
 
-Fault Tolerance
-Works Despite Failures
+### 1. Resources Are Finite
+- Everything consumes CPU, Memory, Disk, Network.
+- Every performance problem is a resource problem.
+- First question: **What is the bottleneck?**
 
-Redundancy
-Extra Copies
+### 2. Everything Is a Queue
+- If Arrival Rate > Processing Rate → work waits.
+- Queues absorb traffic spikes.
+- Think: Kafka, RabbitMQ, SQS.
 
-Scaling Cheat Sheet
-Vertical Scaling
-Bigger Server
+### 3. Communication Is Expensive
+- Network > Disk > Memory > CPU Cache (slowest → fastest).
+- Reduce remote calls.
+- The fastest API call is the one you never make.
 
+### 4. Data Grows Forever
+- Data growth eventually breaks systems.
+- Scale using:
+  - Partitioning
+  - Sharding
+  - Archiving
 
-Pros:
+### 5. Reads & Writes Behave Differently
+- Read-heavy → Cache, CDN, Read Replicas.
+- Write-heavy → Partitioning, Batching, Event Streams.
+- First DB question: **What is the Read/Write ratio?**
 
-Simple
+### 6. Failures Are Normal
+- Servers fail.
+- Disks fail.
+- Networks fail.
+- Design for failure, not perfection.
+- Remove SPOFs.
 
-Cons:
+### 7. Copies Improve Speed
+- Cache = Trading memory for speed.
+- Cache Hit = Fast.
+- Cache Miss = Expensive.
 
-Hardware limit
-Horizontal Scaling
-More Servers
+### 8. Work Can Be Divided
+- Vertical Scaling = Bigger machine.
+- Horizontal Scaling = More machines.
+- Internet-scale systems scale horizontally.
 
+### 9. Consistency vs Availability
+- During failures, choose:
+  - Consistency
+  - Availability
+- Banking → Consistency
+- Social Media → Availability
 
-Pros:
+### 10. Trade-offs Are Everywhere
+- Every solution creates a new problem.
+- No perfect architecture exists.
 
-Massive scale
+---
 
-Cons:
+## Most Important Jargon
 
-Complexity
-Database Cheat Sheet
-Replication
-Copy Data
+```text
+Latency       = How fast?
+Throughput    = How many?
+Bottleneck    = Limiting component
+Queue         = Waiting work
+Backpressure  = Slow producers
+Cache         = Fast copy
+Replication   = Redundant copy
+Partitioning  = Logical split
+Sharding      = Physical split
+Availability  = System responds
+Reliability   = System is correct
+Consistency   = Same data everywhere
+```
 
+---
 
-Used For:
+## Component → Problem Mapping
 
-High Availability
-Read Scaling
-Partitioning
-Split Data Logically
+| Component | Solves |
+|------------|---------|
+| Redis | Read Bottleneck |
+| Cache | Slow DB Reads |
+| CDN | Global Latency |
+| Queue | Traffic Bursts |
+| Kafka | Async Processing |
+| Load Balancer | Traffic Distribution |
+| Read Replica | Read Scaling |
+| Sharding | Data Growth |
+| API Gateway | Request Routing |
 
-Sharding
-Split Data Physically
-Across Multiple Machines
+---
 
-Distributed Systems Cheat Sheet
-Queue
-Stores Waiting Work
+## The 7 Interview Questions
 
-Backpressure
-Slow Producers Down
-
-Eventual Consistency
-Correct Eventually
-
-Network Partition
-Machines Cannot Communicate
-
-The 7 Interview Questions
-
-Before designing anything, ask:
-
+```text
 1. What is the bottleneck?
 
-2. What breaks at 10× scale?
+2. What breaks at 10x scale?
 
 3. Is it read-heavy or write-heavy?
 
@@ -312,24 +132,53 @@ Before designing anything, ask:
 6. Can stale data be tolerated?
 
 7. What trade-off am I making?
+```
 
-Ultimate System Design Formula
-Traffic ↑
-    ↓
-Find Bottleneck
-    ↓
-Identify Resource
-    ↓
-Scale / Cache / Queue
-    ↓
-Handle Failures
-    ↓
-Accept Trade-offs
+---
 
-Senior Engineer Mindset
+## Senior Engineer Mindset
 
-Every architecture can be explained using only five concepts:
+Don't start with:
 
-Resource → Bottleneck → Queue → Failure → Trade-off
+```text
+Redis
+Kafka
+Microservices
+Load Balancer
+```
 
+Start with:
+
+```text
+What is the constraint?
+What is the bottleneck?
+```
+
+Then choose the technology that removes it.
+
+---
+
+## Ultimate Formula
+
+```text
+Resource
+    ↓
+Bottleneck
+    ↓
+Queue
+    ↓
+Failure
+    ↓
+Trade-off
+```
+
+> Master these five concepts and every system design topic becomes an implementation detail.
 Master these five, and technologies like Load Balancer, CDN, Redis, Kafka, Sharding, Replication, Microservices, CAP Theorem, API Gateway, and Service Mesh become implementation details rather than isolated topics.****
+
+1. What problem does it solve?
+
+2. What bottleneck does it remove?
+
+3. What breaks without it?
+
+4. What trade-off does it introduce?

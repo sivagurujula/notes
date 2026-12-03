@@ -183,8 +183,6 @@ Master these five, and technologies like Load Balancer, CDN, Redis, Kafka, Shard
 
 4. What trade-off does it introduce?
 
-<img width="414" height="2268" alt="image" src="https://github.com/user-attachments/assets/68b29e7f-143c-4fb0-9372-5f71a7baf452" />
----
 
 ## The Golden Formula For Every Component
 
